@@ -1,0 +1,245 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FinPulse Global Currency Exchange, IBAN VAT Validator and SaaS PPP Pricing API",
+    "version": "1.0.0",
+    "description": "Live currency exchange rates and conversion, ISO 13616 IBAN validation for 89 countries, EU, UK, Swiss and Norwegian VAT number format validation, and purchasing power parity localized SaaS pricing for 78 markets."
+  },
+  "servers": [
+    {
+      "url": "https://finpulse-api.mailguard-edge.workers.dev"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Service health check returning status, service name and version",
+        "description": "Returns the health status of the FinPulse API together with the service identifier and the current API version.",
+        "responses": {
+          "200": {
+            "description": "Service is healthy and responding to requests."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/v1/rates": {
+      "get": {
+        "operationId": "getRates",
+        "summary": "Get live exchange rates for 30 or more major world currencies",
+        "description": "Returns live foreign exchange rates published by the European Central Bank for the requested base currency, with the rate date and the data source clearly reported.",
+        "parameters": [
+          {
+            "name": "base",
+            "in": "query",
+            "required": false,
+            "description": "Three letter ISO 4217 base currency code, defaults to USD",
+            "schema": {
+              "type": "string"
+            },
+            "example": "USD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live exchange rates for the requested base currency."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/v1/convert": {
+      "get": {
+        "operationId": "convertCurrency",
+        "summary": "Convert an amount between two currencies using live exchange rates",
+        "description": "Converts a monetary amount from one currency to another using live exchange rates and returns the applied rate, the inverse rate, the rate date and the data source.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Three letter ISO 4217 source currency code",
+            "schema": {
+              "type": "string"
+            },
+            "example": "USD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Three letter ISO 4217 target currency code",
+            "schema": {
+              "type": "string"
+            },
+            "example": "EUR"
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": false,
+            "description": "Amount to convert, defaults to 1",
+            "schema": {
+              "type": "number"
+            },
+            "example": 99
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversion result with rate and converted amount."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/v1/iban": {
+      "get": {
+        "operationId": "validateIban",
+        "summary": "Validate an IBAN with country length, BBAN structure and Mod-97 checks",
+        "description": "Validates an International Bank Account Number according to ISO 13616 for 89 countries, checking the country code, expected length, BBAN structure and the Mod-97 checksum, and returns formatted output.",
+        "parameters": [
+          {
+            "name": "iban",
+            "in": "query",
+            "required": true,
+            "description": "IBAN to validate, spaces and hyphens are ignored",
+            "schema": {
+              "type": "string"
+            },
+            "example": "DE89370400440532013000"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IBAN validation result with details and errors."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/v1/vat": {
+      "get": {
+        "operationId": "validateVat",
+        "summary": "Validate EU, UK, Swiss and Norwegian VAT number formats by country",
+        "description": "Checks a VAT identification number against the official per-country format rules for all 27 EU member states, the United Kingdom, Switzerland and Norway, and returns the normalized number and errors.",
+        "parameters": [
+          {
+            "name": "vat",
+            "in": "query",
+            "required": true,
+            "description": "VAT number including its country prefix",
+            "schema": {
+              "type": "string"
+            },
+            "example": "DE123456789"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "VAT format validation result with details and errors."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/v1/ppp": {
+      "get": {
+        "operationId": "pppPricing",
+        "summary": "Calculate purchasing power parity localized SaaS pricing for a country",
+        "description": "Calculates a purchasing power parity adjusted local price for a SaaS product using World Bank price level index data for 78 markets and converts the result into local currency with live exchange rates.",
+        "parameters": [
+          {
+            "name": "price",
+            "in": "query",
+            "required": true,
+            "description": "Base price in US dollars",
+            "schema": {
+              "type": "number"
+            },
+            "example": 29
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": true,
+            "description": "Two letter ISO 3166-1 alpha-2 target country code",
+            "schema": {
+              "type": "string"
+            },
+            "example": "BR"
+          },
+          {
+            "name": "base_country",
+            "in": "query",
+            "required": false,
+            "description": "Two letter country code of the base market, defaults to US",
+            "schema": {
+              "type": "string"
+            },
+            "example": "US"
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "Set to local to price in the local currency, this is the default behaviour",
+            "schema": {
+              "type": "string"
+            },
+            "example": "local"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Localized PPP pricing recommendation."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/v1/stats": {
+      "get": {
+        "operationId": "stats",
+        "summary": "Get supported country, currency and market counts for this API",
+        "description": "Returns the API version and the number of supported IBAN countries, VAT jurisdictions, PPP markets and cached exchange rate base currencies.",
+        "responses": {
+          "200": {
+            "description": "Service statistics."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "summary": "Download the OpenAPI 3.0.3 specification document for this API",
+        "description": "Returns the machine readable OpenAPI 3.0.3 specification describing all FinPulse API endpoints, parameters and responses.",
+        "responses": {
+          "200": {
+            "description": "OpenAPI specification document."
+          },
+          "400": {
+            "description": "Invalid or missing request parameters, returned as a JSON error object."
+          }
+        }
+      }
+    }
+  }
+}
